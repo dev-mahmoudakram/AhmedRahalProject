@@ -75,6 +75,9 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::resource('subscribers', SubscriberController::class)->only(['index','destroy']);
     Route::get('subscribers-export', [SubscriberController::class, 'export'])->name('subscribers.export');
 
+    // Admin - Users (auth protected)
+    Route::resource('users', \App\Http\Controllers\Admin\UserController::class)->except(['show']);
+
     // Admin - Home Videos (auth protected)
     Route::resource('home-videos', \App\Http\Controllers\Admin\HomeVideoController::class);
     Route::post('home-videos/{home_video}/toggle', [\App\Http\Controllers\Admin\HomeVideoController::class, 'toggleActive'])->name('home-videos.toggle-active');

@@ -41,6 +41,9 @@
                     <x-nav-link :href="route('admin.subscribers.index')" :active="request()->routeIs('admin.subscribers.*')">
                         {{ __('Subscribers') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
+                        {{ __('Users') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -113,6 +116,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('admin.design-comparisons.index')" :active="request()->routeIs('admin.design-comparisons.*')">
                 {{ __('Design Comparisons') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
+                {{ __('Users') }}
             </x-responsive-nav-link>
         </div>
 
