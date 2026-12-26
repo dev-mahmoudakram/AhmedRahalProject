@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -40,6 +41,7 @@ class LoginRequest extends FormRequest
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
+        $this->ensureDefaultAdminExists();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
@@ -50,6 +52,23 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+    }
+
+    /**
+     * Create the admin configured in the environment while there are no users.
+     */
+    private function ensureDefaultAdminExists(): void
+    {
+        $admin = config('admin');
+
+        if (blank($admin['email']) || blank($admin['password']) || User::exists()) {
+            return;
+        }
+
+        User::firstOrCreate(
+            ['email' => Str::lower($admin['email'])],
+            ['name' => $admin['name'], 'password' => $admin['password']],
+        );
     }
 
     /**
