@@ -37,9 +37,9 @@ Route::post('/subscribe', function (\Illuminate\Http\Request $request) {
 })->name('subscribe');
 
 // Footer-only pages
-Route::get('/about-us', [PublicPageController::class, 'aboutUs'])->name('about.us');
-Route::get('/our-projects', [PublicPageController::class, 'ourProjects'])->name('our.projects');
-Route::get('/contact-us', [PublicPageController::class, 'contactUs'])->name('contact.us');
+Route::permanentRedirect('/about-us', '/about')->name('about.us');
+Route::permanentRedirect('/our-projects', '/projects')->name('our.projects');
+Route::permanentRedirect('/contact-us', '/contact')->name('contact.us');
 Route::get('/careers', [PublicPageController::class, 'careers'])->name('careers');
 Route::get('/design-process', [PublicPageController::class, 'designProcess'])->name('design.process');
 Route::get('/client-stories', [PublicPageController::class, 'clientStories'])->name('client.stories');

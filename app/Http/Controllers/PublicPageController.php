@@ -23,9 +23,6 @@ class PublicPageController extends Controller
 	public function about(): View { return view('public.about'); }
 	public function projects(): View { return view('public.projects'); }
 	public function contact(): View { return view('public.contact'); }
-	public function aboutUs(): View { return view('public.about-us'); }
-	public function ourProjects(): View { return view('public.our-projects'); }
-	public function contactUs(): View { return view('public.contact-us'); }
 	public function careers(): View { return view('public.careers'); }
 	public function designProcess(): View { 
 		$comparisons = DesignComparison::active()->ordered()->paginate(9);
