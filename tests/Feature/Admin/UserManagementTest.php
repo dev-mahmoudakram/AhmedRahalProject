@@ -3,6 +3,9 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
+// Most tests start with the password already confirmed.
+beforeEach(fn () => $this->withSession(['auth.password_confirmed_at' => time()]));
+
 function userPayload(array $overrides = []): array
 {
     return array_merge([
@@ -119,4 +122,49 @@ test('you cannot delete your own account from user management', function () {
         ->assertRedirect('/admin/users')
         ->assertSessionHas('error');
     $this->assertModelExists($me);
+});
+
+test('user management requires a recent password confirmation', function () {
+    $me = User::factory()->create();
+    $user = User::factory()->create();
+    $this->actingAs($me)->withSession(['auth.password_confirmed_at' => 0]);
+
+    $this->get('/admin/users')->assertRedirect('/confirm-password');
+    $this->get("/admin/users/{$user->id}/edit")->assertRedirect('/confirm-password');
+    $this->post('/admin/users', userPayload())->assertRedirect('/confirm-password');
+    $this->put("/admin/users/{$me->id}", userPayload())->assertRedirect('/confirm-password');
+    $this->delete("/admin/users/{$user->id}")->assertRedirect('/confirm-password');
+
+    expect(User::count())->toBe(2)
+        ->and(Hash::check('password', $me->refresh()->password))->toBeTrue();
+
+    $this->get('/admin/users');
+    $this->post('/confirm-password', ['password' => 'password'])->assertRedirect('/admin/users');
+    $this->get('/admin/users')->assertOk();
+});
+
+test('changing a password ends existing sessions of that user', function () {
+    $user = User::factory()->create();
+
+    $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+    $this->get('/dashboard')->assertOk();
+
+    // The password is changed from another session.
+    User::find($user->id)->update(['password' => 'changed-elsewhere']);
+    $this->app['auth']->forgetGuards();
+
+    $this->get('/dashboard')->assertRedirect('/login');
+    $this->assertGuest();
+});
+
+test('changing your own password keeps you logged in', function () {
+    $me = User::factory()->create();
+
+    $this->post('/login', ['email' => $me->email, 'password' => 'password']);
+    $this->withSession(['auth.password_confirmed_at' => time()])
+        ->put("/admin/users/{$me->id}", userPayload(['email' => $me->email]))
+        ->assertRedirect('/admin/users');
+    $this->app['auth']->forgetGuards();
+
+    $this->get('/admin/users')->assertOk();
 });

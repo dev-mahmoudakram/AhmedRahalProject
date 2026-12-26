@@ -40,6 +40,12 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        // Update the logged-in instance when editing yourself, so the session picks
+        // up the new password hash instead of being logged out.
+        if ($request->user()->is($user)) {
+            $user = $request->user();
+        }
+
         $validated = $this->validated($request, $user);
 
         if (blank($validated['password'] ?? null)) {

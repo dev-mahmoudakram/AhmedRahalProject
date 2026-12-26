@@ -75,8 +75,8 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::resource('subscribers', SubscriberController::class)->only(['index','destroy']);
     Route::get('subscribers-export', [SubscriberController::class, 'export'])->name('subscribers.export');
 
-    // Admin - Users (auth protected)
-    Route::resource('users', \App\Http\Controllers\Admin\UserController::class)->except(['show']);
+    // Admin - Users (auth protected, requires a recent password confirmation)
+    Route::resource('users', \App\Http\Controllers\Admin\UserController::class)->except(['show'])->middleware('password.confirm');
 
     // Admin - Home Videos (auth protected)
     Route::resource('home-videos', \App\Http\Controllers\Admin\HomeVideoController::class);
